@@ -1,0 +1,12 @@
+# Dossiers de compilation
+Debug/
+Release/
+
+# Fichiers temporaires et réglages locaux Eclipse
+.settings/
+*.launch
+*.bin
+*.elf
+*.hex
+*.map
+*.list
