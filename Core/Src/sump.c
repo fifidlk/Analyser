@@ -23,6 +23,14 @@ volatile bool itFlagAbortCapture =false;
 
 extern USBD_HandleTypeDef hUsbDeviceFS;
 
+static void SUMP_SendUSB(const uint8_t *data, uint16_t len)
+{
+    uint32_t timeout = HAL_GetTick() + 1000;
+    while (CDC_Transmit_FS((uint8_t*)data, len) == USBD_BUSY)
+    {
+        if (HAL_GetTick() > timeout) break;
+    }
+}
 
 static void SUMP_SendMetadata(void)
 {
@@ -137,7 +145,7 @@ void SUMP_Task(void)
 		SUMP_SendMetadata();
 	}
 
-	if (itFlagCaptureRequested)
+	if (itFlagCaptureRequested){
     itFlagCaptureRequested = false;
 
     /* Allume LED D2 (PA6) */
@@ -195,13 +203,14 @@ void SUMP_Task(void)
 
         if (tx_idx >= 60)
         {
-            SUMP_SendUSBBlocking(tx_chunk, tx_idx);
+            SUMP_SendUSB(tx_chunk, tx_idx);
             tx_idx = 0;
         }
     }
 
     if (tx_idx > 0)
     {
-        SUMP_SendUSBBlocking(tx_chunk, tx_idx);
+    	SUMP_SendUSB(tx_chunk, tx_idx);
     }
+	}
 }
