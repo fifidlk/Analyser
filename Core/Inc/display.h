@@ -4,7 +4,7 @@
 #include <stdbool.h>
 
 bool initDisplay(void);
-
+void displayMessage(char* msg);
 
 
 
